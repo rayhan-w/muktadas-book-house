@@ -98,11 +98,31 @@ header('Content-Type: text/html; charset=utf-8');
         <span>Database Connection</span>
         <span>
             <?php
+            $dbHost = 'localhost';
+            $dbPort = '3306';
+            $dbName = 'muktadar_boighor_db';
+            $dbUser = 'muktadar_boighor_user';
+            $dbPass = 'pDa_uZLSq3Z6dGG';
+            if (file_exists($rootEnv)) {
+                foreach (file($rootEnv, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+                    $line = trim($line);
+                    if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
+                    [$k, $v] = explode('=', $line, 2);
+                    $k = trim($k);
+                    $v = trim($v, " \t\n\r\0\x0B\"'");
+                    if ($k === 'DB_HOST' && $v !== '') $dbHost = $v;
+                    if ($k === 'DB_PORT' && $v !== '') $dbPort = $v;
+                    if ($k === 'DB_DATABASE' && $v !== '') $dbName = $v;
+                    if ($k === 'DB_USERNAME' && $v !== '') $dbUser = $v;
+                    if ($k === 'DB_PASSWORD') $dbPass = $v;
+                }
+            }
+            $dbError = null;
             if (!class_exists('PDO')) {
                 echo "<span class='err'>❌ PDO এক্সটেনশন মিসিং! (PHP তে pdo ও pdo_mysql চালু করতে হবে)</span>";
             } else {
                 try {
-                    $pdo = new PDO('mysql:host=localhost;dbname=muktadar_boighor_db;charset=utf8mb4', 'muktadar_boighor_user', 'pDa_uZLSq3Z6dGG', [
+                    $pdo = new PDO("mysql:host={$dbHost};port={$dbPort};dbname={$dbName};charset=utf8mb4", $dbUser, $dbPass, [
                         PDO::ATTR_TIMEOUT => 3,
                         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
                     ]);
@@ -110,12 +130,23 @@ header('Content-Type: text/html; charset=utf-8');
                     $count = $stmt->fetch(PDO::FETCH_ASSOC)['cnt'] ?? 0;
                     echo "<span class='ok'>Connected! ($count books found in database)</span>";
                 } catch (\Throwable $e) {
-                    echo "<span class='err'>Failed: " . htmlspecialchars($e->getMessage()) . "</span>";
+                    $dbError = $e->getMessage();
+                    echo "<span class='err'>Failed: " . htmlspecialchars($dbError) . "</span>";
                 }
             }
             ?>
         </span>
     </div>
+    <?php if (!empty($dbError) && str_contains($dbError, '1045')): ?>
+    <div style="background: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 8px; padding: 16px; margin: 16px 0;">
+        <h3 style="color: #991b1b; margin-top: 0; font-size: 16px;">⚠️ HTTP 500 এর মূল কারণ: ডাটাবেস পাসওয়ার্ড মেলেনি (Error 1045)</h3>
+        <p style="color: #7f1d1d; font-size: 14px; margin-bottom: 8px;">cPanel-এর <strong>MySQL® Databases</strong> এ গিয়ে:</p>
+        <ol style="color: #7f1d1d; font-size: 13.5px; margin: 0; padding-left: 20px;">
+            <li><strong>Current Users</strong> থেকে <code><?php echo htmlspecialchars($dbUser); ?></code> এর <strong>Change Password</strong> এ ক্লিক করে পাসওয়ার্ড সেট করুন: <code><?php echo htmlspecialchars($dbPass); ?></code></li>
+            <li>এবং <strong>Add User To Database</strong> সেকশন থেকে <code><?php echo htmlspecialchars($dbUser); ?></code> কে <code><?php echo htmlspecialchars($dbName); ?></code> এর সাথে <strong>ALL PRIVILEGES</strong> দিয়ে যুক্ত করুন।</li>
+        </ol>
+    </div>
+    <?php endif; ?>
 
     <div class="item">
         <span>PHP mail() Function</span>
@@ -208,11 +239,11 @@ header('Content-Type: text/html; charset=utf-8');
 'LOG_DEPRECATIONS_CHANNEL=null' . "\n" .
 'LOG_LEVEL=debug' . "\n\n" .
 'DB_CONNECTION=mysql' . "\n" .
-'DB_HOST=127.0.0.1' . "\n" .
+'DB_HOST=localhost' . "\n" .
 'DB_PORT=3306' . "\n" .
 'DB_DATABASE=muktadar_boighor_db' . "\n" .
 'DB_USERNAME=muktadar_boighor_user' . "\n" .
-'DB_PASSWORD=pDa_uZLSq3Z6dGG' . "\n\n" .
+'DB_PASSWORD="pDa_uZLSq3Z6dGG"' . "\n\n" .
 'SESSION_DRIVER=file' . "\n" .
 'SESSION_LIFETIME=120' . "\n" .
 'SESSION_ENCRYPT=false' . "\n" .
@@ -257,7 +288,7 @@ header('Content-Type: text/html; charset=utf-8');
     $logFile = __DIR__ . '/storage/logs/laravel.log';
     if (file_exists($logFile)) {
         $lines = file($logFile);
-        $lastLines = array_slice($lines, -25);
+        $lastLines = array_slice($lines, -80);
         echo htmlspecialchars(implode("", $lastLines));
     } else {
         echo "কোনো লগ ফাইল পাওয়া যায়নি (storage/logs/laravel.log empty or missing).";

@@ -13,6 +13,20 @@ if (isset($_GET['clear_cache'])) {
     exit;
 }
 
+// Auto-ensure critical Laravel writable directories exist on cPanel/shared hosting
+foreach ([
+    __DIR__ . '/../bootstrap/cache',
+    __DIR__ . '/../storage/framework/cache/data',
+    __DIR__ . '/../storage/framework/sessions',
+    __DIR__ . '/../storage/framework/views',
+    __DIR__ . '/../storage/logs',
+    __DIR__ . '/uploads',
+] as $__dir) {
+    if (!is_dir($__dir)) {
+        @mkdir($__dir, 0775, true);
+    }
+}
+
 // Determine if the application is in maintenance mode...
 if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
     require $maintenance;

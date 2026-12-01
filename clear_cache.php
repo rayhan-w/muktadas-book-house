@@ -76,11 +76,11 @@ if (!file_exists($envFile)) {
 'LOG_DEPRECATIONS_CHANNEL=null' . "\n" .
 'LOG_LEVEL=debug' . "\n\n" .
 'DB_CONNECTION=mysql' . "\n" .
-'DB_HOST=127.0.0.1' . "\n" .
+'DB_HOST=localhost' . "\n" .
 'DB_PORT=3306' . "\n" .
 'DB_DATABASE=muktadar_boighor_db' . "\n" .
 'DB_USERNAME=muktadar_boighor_user' . "\n" .
-'DB_PASSWORD=pDa_uZLSq3Z6dGG' . "\n\n" .
+'DB_PASSWORD="pDa_uZLSq3Z6dGG"' . "\n\n" .
 'SESSION_DRIVER=file' . "\n" .
 'SESSION_LIFETIME=120' . "\n" .
 'SESSION_ENCRYPT=false' . "\n" .
